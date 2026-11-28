@@ -17,7 +17,13 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 1000 } } },
+    {
+      name: 'chromium',
+      testIgnore: /touch\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 1000 } },
+    },
+    // A phone on the home wifi: touch input and a viewport narrower than the board.
+    { name: 'phone', testMatch: /touch\.spec\.ts/, use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
     // Test the production bundle (same output that is deployed to GitHub Pages).

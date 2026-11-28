@@ -2,6 +2,8 @@ import type { Ref } from "react"
 import "../CSS/PlayingCard.css"
 import { isRed } from "../gameLogic"
 import type { Card } from "../Types"
+// Imported (not from public/) so the URL points at this game's server, also in the game hub.
+import backgroundUrl from '../assets/background2.png'
 
 interface Props {
   card: Card
@@ -15,7 +17,7 @@ export function CardFace({ card, turned, canDrag = false, ref }: Props) {
   if (turned && card.suit !== "") {
     return (
       <div data-testid="card" data-face-up="false">
-        <div className="card-bg" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}background2.png)` }} />
+        <div className="card-bg" style={{ backgroundImage: `url(${backgroundUrl})` }} />
       </div>
     )
   }

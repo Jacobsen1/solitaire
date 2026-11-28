@@ -1,9 +1,9 @@
-:root {
+.game-solitaire {
   --card-width: 100px; /* keep in sync with CARD_WIDTH in Components/layout.ts */
   --card-ratio: 0.7191;
 }
 
-.card {
+.game-solitaire .card {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -17,15 +17,15 @@
   color: black;
 }
 
-.card--red {
+.game-solitaire .card--red {
   color: red;
 }
 
-.card--slot {
+.game-solitaire .card--slot {
   border: 2px solid rgba(0, 0, 0, 0.3);
 }
 
-.card-bg {
+.game-solitaire .card-bg {
   display: flex;
   width: calc(var(--card-width) - 6px);
   height: calc((var(--card-width) - 6px) / var(--card-ratio));
@@ -35,8 +35,7 @@
   background-size: cover;
 }
 
-.card-tl,
-.card-br {
+.game-solitaire .card-tl, .game-solitaire .card-br {
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
@@ -44,11 +43,10 @@
   width: 100%;
 }
 
-.card-br {
+.game-solitaire .card-br {
   transform: rotate(-180deg);
 }
 
-.card-value,
-.card-suit {
+.game-solitaire .card-value, .game-solitaire .card-suit {
   font-size: 30px;
 }

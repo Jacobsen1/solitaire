@@ -1,13 +1,10 @@
-body, html {
-  margin: 0;
+/* Scoped to the game's root so it never styles the game hub around it.
+   Page-level styles for the standalone page are in index.html. */
+.game-solitaire {
+  height: 100%;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  height: 100%;
-}
-
-#root {
-  height: 100%;
 }

@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 4317
+const PORT = 5003
 const isCI = !!process.env.CI
-const baseURL = `http://localhost:${PORT}/solitaire/`
+const baseURL = `http://localhost:${PORT}/`
 
 export default defineConfig({
   testDir: './tests',

@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "typecheck": "tsc",
     "test": "playwright test",
-    "predeploy": "npm run build",
+    "predeploy": "cross-env VITE_BASE=/solitaire/ npm run build",
     "deploy": "gh-pages -d build"
   },
   "dependencies": {
@@ -29,11 +29,13 @@
     "react-redux": "^9.3.1"
   },
   "devDependencies": {
+    "@module-federation/vite": "^1.25.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "cross-env": "^10.1.0",
     "gh-pages": "^6.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"

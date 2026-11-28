@@ -1,0 +1,94 @@
+import { useEffect, useState } from "react"
+import { Button, Paper, Stack, TextField } from "@mui/material"
+import type { HighscoreStore, Score } from "@jacobsen1/game-hub-sdk"
+import { formatTime } from "./GameBar"
+
+const GAME = "solitaire"
+const NAME_KEY = "solitaire:last-name"
+
+function loadName(): string {
+  try {
+    return localStorage.getItem(NAME_KEY) ?? ""
+  } catch {
+    return ""
+  }
+}
+
+function storeName(name: string) {
+  try {
+    localStorage.setItem(NAME_KEY, name)
+  } catch {
+    // storage unavailable: the name just isn't remembered
+  }
+}
+
+async function topTen(highscore: HighscoreStore): Promise<Score[]> {
+  const scores = await highscore.list(GAME)
+  return scores.sort((a, b) => a.value - b.value).slice(0, 10)
+}
+
+interface Props {
+  seconds: number
+  moves: number
+  highscore: HighscoreStore
+  onNewGame: () => void
+}
+
+/** Shown over the board once all four foundations are complete. */
+export function WinDialog({ seconds, moves, highscore, onNewGame }: Props) {
+  const [name, setName] = useState(loadName)
+  const [saved, setSaved] = useState(false)
+  const [scores, setScores] = useState<Score[]>([])
+
+  useEffect(() => {
+    let active = true
+    topTen(highscore).then((top) => active && setScores(top), () => {})
+    return () => {
+      active = false
+    }
+  }, [highscore])
+
+  const save = async () => {
+    const trimmed = name.trim()
+    setSaved(true)
+    storeName(trimmed)
+    await highscore.add(GAME, { name: trimmed, value: seconds, date: new Date().toISOString() })
+    setScores(await topTen(highscore))
+  }
+
+  return (
+    <div className="win-overlay">
+      <Paper role="dialog" aria-modal="true" aria-labelledby="solitaire-win-title" className="win-dialog" elevation={8}>
+        <h2 id="solitaire-win-title">You won!</h2>
+        <p>
+          Time <strong data-testid="win-time">{formatTime(seconds)}</strong> · Moves <strong data-testid="win-moves">{moves}</strong>
+        </p>
+        <Stack
+          component="form"
+          direction="row"
+          spacing={1}
+          onSubmit={(e) => {
+            e.preventDefault()
+            void save()
+          }}
+        >
+          <TextField label="Name" size="small" value={name} onChange={(e) => setName(e.target.value)} disabled={saved} />
+          <Button type="submit" variant="contained" disabled={saved || name.trim() === ""}>Save score</Button>
+        </Stack>
+        <h3>Top 10</h3>
+        {scores.length === 0 ? (
+          <p>No scores yet.</p>
+        ) : (
+          <ol data-testid="highscores">
+            {scores.map((score, idx) => (
+              <li key={idx}>
+                {score.name} – {formatTime(score.value)}
+              </li>
+            ))}
+          </ol>
+        )}
+        <Button variant="outlined" onClick={onNewGame}>New game</Button>
+      </Paper>
+    </div>
+  )
+}

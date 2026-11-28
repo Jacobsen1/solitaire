@@ -2,3 +2,41 @@
   text-align: center;
   display: flex;
 }
+
+.game-solitaire .board {
+  position: relative;
+}
+
+.game-solitaire .game-bar__spacer {
+  flex: 1;
+}
+
+/* Covers the board (not the page), so it stays inside the game in the hub. */
+.game-solitaire .board .win-overlay {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 40px;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 8px;
+}
+
+.game-solitaire .win-dialog {
+  min-width: 320px;
+  padding: 16px 24px 24px;
+  text-align: left;
+}
+
+.game-solitaire .win-dialog h2,
+.game-solitaire .win-dialog h3 {
+  margin: 8px 0;
+}
+
+.game-solitaire .win-dialog ol {
+  margin: 0 0 16px;
+  padding-left: 24px;
+}

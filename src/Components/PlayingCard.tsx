@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect } from "react"
 import { useDrag, useDrop } from "react-dnd"
 import { getEmptyImage } from "react-dnd-html5-backend"
-import { dropCards, liftCards, restoreCards } from "../Reducers/GameReducer"
+import { dropCards, liftCards, restoreCards, sendToFoundation } from "../Reducers/GameReducer"
 import { useAppDispatch } from "../store"
 import type { Card } from "../Types"
 import { CardFace } from "./CardFace"
@@ -63,5 +63,7 @@ export const PlayingCard = React.memo(({ card, turned, canDrop, canDrag }: Props
     }
   }, [isDragging])
 
-  return <CardFace ref={attachDragAndDrop} card={card} turned={turned} canDrag={canDrag} />
+  const onDoubleClick = canDrag ? () => dispatch(sendToFoundation(card)) : undefined
+
+  return <CardFace ref={attachDragAndDrop} card={card} turned={turned} canDrag={canDrag} onDoubleClick={onDoubleClick} />
 })

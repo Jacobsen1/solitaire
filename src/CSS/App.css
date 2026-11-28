@@ -40,3 +40,7 @@
   margin: 0 0 16px;
   padding-left: 24px;
 }
+
+.game-solitaire .win-dialog__error {
+  color: #c62828;
+}

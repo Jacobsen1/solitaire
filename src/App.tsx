@@ -14,6 +14,9 @@ import { firstDeal, newGame } from "./gameLogic"
 import { initializeGame, selectIsWon, selectStartingDeck, selectTopRightDeck, undo } from "./Reducers/GameReducer"
 import { useAppDispatch, useAppSelector } from "./store"
 
+const isEditable = (target: EventTarget | null) =>
+  target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select") !== null)
+
 interface Props {
   highscore: HighscoreStore
 }
@@ -28,10 +31,10 @@ function App({ highscore }: Props) {
     dispatch(initializeGame(firstDeal()))
   }, [dispatch])
 
-  // Ctrl+Z / Cmd+Z undoes the last move (but not while typing in a text field).
+  // Ctrl+Z / Cmd+Z undoes the last move (not redo with Shift, and not while editing text anywhere on the page).
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !(e.target instanceof HTMLInputElement)) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "z" && !isEditable(e.target)) {
         e.preventDefault()
         dispatch(undo())
       }

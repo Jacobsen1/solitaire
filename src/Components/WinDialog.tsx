@@ -40,6 +40,7 @@ export function WinDialog({ highscore, onNewGame }: Props) {
   const seconds = elapsedSeconds(useAppSelector(selectStartedAt), useAppSelector(selectFinishedAt) ?? 0)
   const [name, setName] = useState(loadName)
   const [saved, setSaved] = useState(false)
+  const [error, setError] = useState(false)
   const [scores, setScores] = useState<Score[]>([])
 
   useEffect(() => {
@@ -53,9 +54,16 @@ export function WinDialog({ highscore, onNewGame }: Props) {
   const save = async () => {
     const trimmed = name.trim()
     setSaved(true)
+    setError(false)
     storeName(trimmed)
-    await highscore.add(GAME, { name: trimmed, value: seconds, date: new Date().toISOString() })
-    setScores(await topTen(highscore))
+    try {
+      await highscore.add(GAME, { name: trimmed, value: seconds, date: new Date().toISOString() })
+    } catch {
+      setSaved(false)
+      setError(true)
+      return
+    }
+    setScores(await topTen(highscore).catch(() => scores))
   }
 
   return (
@@ -77,6 +85,7 @@ export function WinDialog({ highscore, onNewGame }: Props) {
           <TextField label="Name" size="small" value={name} onChange={(e) => setName(e.target.value)} disabled={saved} />
           <Button type="submit" variant="contained" disabled={saved || name.trim() === ""}>Save score</Button>
         </Stack>
+        {error && <p role="alert" className="win-dialog__error">Your score could not be saved. Try again.</p>}
         <h3>Top 10</h3>
         {scores.length === 0 ? (
           <p>No scores yet.</p>

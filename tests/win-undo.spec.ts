@@ -179,3 +179,51 @@ test.describe('Winning', () => {
     await expect(board.moves).toHaveText('0')
   })
 })
+
+test.describe('Review regressions', () => {
+  test('Ctrl+Shift+Z (redo) does not undo a move', async ({ board, page }) => {
+    await board.draw()
+    await page.keyboard.press('Control+Shift+Z')
+    await expect(board.moves).toHaveText('1')
+    await expect(board.waste).toHaveCount(3)
+  })
+
+  test('Ctrl+Z in a textarea outside the game does not undo a move', async ({ board, page }) => {
+    await board.draw()
+    await page.evaluate(() => document.body.appendChild(document.createElement('textarea')))
+    await page.locator('textarea').fill('hello')
+    await page.locator('textarea').press('Control+z')
+    await expect(board.moves).toHaveText('1')
+  })
+
+  test('a failed save can be retried and says it failed', async ({ page }) => {
+    await page.addInitScript(() => {
+      const setItem = Storage.prototype.setItem
+      Storage.prototype.setItem = function (key: string, value: string) {
+        if (key.startsWith('game-hub:highscore:')) throw new DOMException('full', 'QuotaExceededError')
+        return setItem.call(this, key, value)
+      }
+    })
+    const board = await openNearWon(page)
+    await board.tableauCards(0).last().dblclick()
+    await board.winDialog.getByLabel('Name').fill('Ada')
+    await board.winDialog.getByRole('button', { name: 'Save score' }).click()
+
+    await expect(board.winDialog.getByRole('alert')).toContainText('could not be saved')
+    await expect(board.winDialog.getByRole('button', { name: 'Save score' })).toBeEnabled()
+  })
+
+  test('the timer never shows a bogus time before the deal', async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen: string[] = ((window as unknown as { __timerTexts: string[] }).__timerTexts = [])
+      new MutationObserver(() => {
+        const t = document.querySelector('[data-testid="timer"]')?.textContent
+        if (t && seen[seen.length - 1] !== t) seen.push(t)
+      }).observe(document, { subtree: true, childList: true, characterData: true })
+    })
+    const board = await openNearWon(page)
+    await expect(board.timer).toHaveText(/\d/)
+    const seen = await page.evaluate(() => (window as unknown as { __timerTexts: string[] }).__timerTexts)
+    expect(seen.filter((t) => !/^0:0\d$/.test(t))).toEqual([])
+  })
+})

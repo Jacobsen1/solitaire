@@ -19,7 +19,8 @@ function useElapsedSeconds() {
     const id = setInterval(() => setNow(Date.now()), 250)
     return () => clearInterval(id)
   }, [startedAt, finishedAt])
-  return elapsedSeconds(startedAt, finishedAt ?? now)
+  // startedAt is 0 until the first deal is dispatched (just after the first render)
+  return startedAt ? elapsedSeconds(startedAt, finishedAt ?? now) : 0
 }
 
 interface Props {

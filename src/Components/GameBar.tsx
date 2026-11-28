@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { Button, Stack } from "@mui/material"
+import { Button, Chip, Stack } from "@mui/material"
+import type { Daily } from "../daily"
 import { selectCanUndo, selectFinishedAt, selectMoves, selectStartedAt, undo } from "../Reducers/GameReducer"
 import { useAppDispatch, useAppSelector } from "../store"
 
@@ -25,10 +26,11 @@ function useElapsedSeconds() {
 
 interface Props {
   onNewGame: () => void
+  daily?: Daily
 }
 
 /** New game / Undo buttons, move counter and timer above the board. */
-export function GameBar({ onNewGame }: Props) {
+export function GameBar({ onNewGame, daily }: Props) {
   const dispatch = useAppDispatch()
   const canUndo = useAppSelector(selectCanUndo)
   const moves = useAppSelector(selectMoves)
@@ -38,6 +40,7 @@ export function GameBar({ onNewGame }: Props) {
     <Stack direction="row" spacing={2} className="game-bar" sx={{ alignItems: "center" }}>
       <Button variant="contained" size="small" onClick={onNewGame}>New game</Button>
       <Button variant="outlined" size="small" onClick={() => dispatch(undo())} disabled={!canUndo}>Undo</Button>
+      {daily && <Chip data-testid="daily-badge" label={`Daily ${daily.date}`} color="secondary" size="small" />}
       <span className="game-bar__spacer" />
       <span>Moves: <strong data-testid="moves">{moves}</strong></span>
       <span>Time: <strong data-testid="timer">{formatTime(seconds)}</strong></span>

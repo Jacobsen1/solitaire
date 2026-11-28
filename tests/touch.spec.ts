@@ -15,7 +15,7 @@ async function touchDrag(page: Page, source: Locator, target: Locator, opts: { w
   const cdp = await page.context().newCDPSession(page)
   const from = await center(source)
   const to = await center(target)
-  const touch = (type: string, p: { x: number; y: number }) =>
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', p: { x: number; y: number }) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: p.x, y: p.y }] })
   await touch('touchStart', from)
   const steps = 12
@@ -28,13 +28,23 @@ async function touchDrag(page: Page, source: Locator, target: Locator, opts: { w
 }
 
 test('moves a card by dragging it with a finger, showing a drag preview', async ({ board, page }) => {
-  await touchDrag(page, board.tableauCards(2).last(), board.tableauCards(3).last(), {
-    whileDragging: () => expect(page.getByTestId('drag-preview')).toBeVisible(),
+  // 4♣︎ (pile 1) onto 5♦︎ (pile 3)
+  await touchDrag(page, board.tableauCards(1).last(), board.tableauCards(3).last(), {
+    whileDragging: async () => {
+      // the dragged card follows the finger at the size of the (zoomed out) cards on the board
+      const preview = page.getByTestId('drag-preview').getByTestId('card')
+      await expect(preview).toHaveAttribute('data-value', '4')
+      const previewWidth = (await preview.boundingBox())!.width
+      const boardCardWidth = (await board.tableauCards(0).last().boundingBox())!.width
+      expect(previewWidth).toBeCloseTo(boardCardWidth, 0)
+      expect(boardCardWidth).toBeLessThan(100)
+    },
   })
 
   await expect(board.tableauCards(3)).toHaveCount(5)
-  await expect(board.tableauCards(3).last()).toHaveAttribute('data-value', '9')
-  await expect(board.tableauCards(2)).toHaveCount(2)
+  await expect(board.tableauCards(3).last()).toHaveAttribute('data-value', '4')
+  await expect(board.tableauCards(1)).toHaveCount(1)
+  await expect(board.faceUp(1)).toHaveCount(1)
   await expect(board.moves).toHaveText('1')
   await expect(page.getByTestId('drag-preview')).toHaveCount(0)
 })
@@ -43,7 +53,9 @@ test('drags a card from the waste to a foundation by touch', async ({ board, pag
   for (let i = 0; i < 3; i++) await board.stock.tap()
   await expect(board.waste.last()).toHaveAttribute('data-value', 'A')
 
-  await touchDrag(page, board.waste.last(), board.foundationSlot(0))
+  await touchDrag(page, board.waste.last(), board.foundationSlot(0), {
+    whileDragging: () => expect(page.getByTestId('drag-preview').getByTestId('card')).toHaveAttribute('data-value', 'A'),
+  })
 
   await expect(board.foundationCard(0)).toHaveAttribute('data-value', 'A')
   await expect(board.waste).toHaveCount(2)

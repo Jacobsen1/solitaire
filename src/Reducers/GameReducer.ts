@@ -23,14 +23,16 @@ const initialState: GameState = {
 const isTableauCard = (card: Card) => !card.isInGlobal && !card.isTop
 
 function moveWithinTableau(state: GameState, { fromCard, toCard }: MovePayload) {
+  // Reveal the source pile's new top card before pushing: the target may be the same pile.
+  const source = state.startingDeck[fromCard.column]
+  if (source.length > 0) {
+    source[source.length - 1].discovered = true
+  }
   const target = state.startingDeck[toCard.column]
   for (const card of state.draggedCards) {
     card.pos = target.length
     card.column = toCard.column
     target.push(card)
-  }
-  if (state.startingDeck[fromCard.column].length > 0) {
-    state.startingDeck[fromCard.column][fromCard.pos - 1].discovered = true
   }
   state.draggedCards = []
 }

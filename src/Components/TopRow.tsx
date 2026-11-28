@@ -17,7 +17,9 @@ export default function TopRow({ topRightDeck }: Props) {
   const [count, setCount] = useState(-1)
   const splitDeck = useAppSelector(selectSplitDeck)
   const dispatch = useAppDispatch()
-  const waste = count > -1 ? splitDeck[count] : []
+  // The waste shows the latest draw that still has cards (earlier draws stay playable
+  // once the current one has been played out).
+  const waste = splitDeck.slice(0, count + 1).reverse().find((draw) => draw.length > 0) ?? []
 
   const drawFromStock = () => {
     if (count >= splitDeck.length - 1) {

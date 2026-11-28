@@ -108,3 +108,9 @@ test('a malformed ctx.daily is ignored', async ({ page }) => {
   await open(page, undefined, 1)
   await expect(page.getByTestId('daily-badge')).toHaveCount(0)
 })
+
+test('a ctx.daily with a date that is not YYYY-MM-DD is ignored', async ({ page }) => {
+  await injectDaily(page, { date: '', seed: 5 })
+  await open(page, undefined, 1)
+  await expect(page.getByTestId('daily-badge')).toHaveCount(0)
+})

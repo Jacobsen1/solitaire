@@ -19,6 +19,42 @@ export async function seedRandom(page: Page, seed: number) {
   }, seed)
 }
 
+const SUITS = ['♠︎', '♥︎', '♣︎', '♦︎'] // ♠︎ ♥︎ ♣︎ ♦︎
+const VALUES = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
+
+type TestCard = {
+  suit: string; value: string; numValue: number; discovered: boolean
+  column: number; pos: number; isTop: boolean; isInGlobal: boolean
+}
+const slot = (overrides: Partial<TestCard> = {}): TestCard => ({
+  suit: '', value: '', numValue: -1, discovered: false, column: -1, pos: -1, isTop: false, isInGlobal: false, ...overrides,
+})
+
+/**
+ * A deal one move from winning: foundations 0-2 hold A..K of ♠︎ ♥︎ ♣︎, foundation 3
+ * holds A..Q of ♦︎, and K♦︎ is the only card left, face up on tableau pile 0.
+ */
+export function nearWonDeal() {
+  const foundation = (suitIdx: number, count: number) => [
+    slot({ column: suitIdx, isTop: true }),
+    ...VALUES.slice(0, count).map((value, i) =>
+      slot({ suit: SUITS[suitIdx], value, numValue: i + 1, discovered: true, column: suitIdx, pos: i + 1, isTop: true })),
+  ]
+  const kingOfDiamonds = slot({ suit: SUITS[3], value: 'K', numValue: 13, discovered: true, column: 0, pos: 0 })
+  return {
+    startingDeck: [[kingOfDiamonds], [], [], [], [], [], []],
+    splitDeck: [],
+    topRightDeck: [foundation(0, 13), foundation(1, 13), foundation(2, 13), foundation(3, 12)],
+  }
+}
+
+/** Starts the game with `deal` instead of a shuffled one (test-only hook, see firstDeal() in src/gameLogic.ts). */
+export async function seedDeal(page: Page, deal: unknown) {
+  await page.addInitScript((d) => {
+    (window as unknown as { __SOLITAIRE_TEST_DEAL__: unknown }).__SOLITAIRE_TEST_DEAL__ = d
+  }, deal)
+}
+
 export class Board {
   constructor(readonly page: Page) {}
 
@@ -73,6 +109,16 @@ export class Board {
     await page.mouse.move(from.x + from.width / 2 + 10, from.y + 20, { steps: 5 })
     await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 10 })
     await page.mouse.up()
+  }
+
+  get moves(): Locator {
+    return this.page.getByTestId('moves')
+  }
+  get timer(): Locator {
+    return this.page.getByTestId('timer')
+  }
+  get winDialog(): Locator {
+    return this.page.getByRole('dialog', { name: 'You won!' })
   }
 
   /** Labels such as "A♥︎" for the face-up cards in the waste. */

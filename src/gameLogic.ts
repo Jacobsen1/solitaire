@@ -1,5 +1,7 @@
 import type { Card, Deck } from './Types'
-import type { GameState } from './Reducers/GameReducer'
+
+/** A freshly dealt (or test-seeded) board. */
+export type Deal = { startingDeck: Deck[]; splitDeck: Deck[]; topRightDeck: Deck[] }
 
 const suits = ["♠︎", "♥︎", "♣︎", "♦︎"]
 const values = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
@@ -31,14 +33,27 @@ export function dealIntoDraws(cards: Deck): Deck[] {
   return draws
 }
 
-export function newGame(): GameState {
+export function newGame(): Deal {
   const { startingDeck, globalDeck } = makeStartingBoard()
   return {
     startingDeck,
     splitDeck: dealIntoDraws(globalDeck),
     topRightDeck: [0, 1, 2, 3].map((column) => [emptySlot({ column, isTop: true })]),
-    draggedCards: [],
   }
+}
+
+/**
+ * The deal the game starts with. UI tests can preset `window.__SOLITAIRE_TEST_DEAL__`
+ * (e.g. a board one move from winning); nothing sets it in production.
+ */
+export function firstDeal(): Deal {
+  return (window as { __SOLITAIRE_TEST_DEAL__?: Deal }).__SOLITAIRE_TEST_DEAL__ ?? newGame()
+}
+
+/** A foundation is complete when it holds A..K of one suit (after its empty slot). */
+export function isComplete(foundation: Deck): boolean {
+  const cards = foundation.filter((card) => card.suit !== '')
+  return cards.length === values.length && cards.every((card, i) => card.numValue === i + 1 && card.suit === cards[0].suit)
 }
 
 function makeStartingBoard(): { startingDeck: Deck[], globalDeck: Deck } {

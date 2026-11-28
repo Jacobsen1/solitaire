@@ -10,10 +10,11 @@ interface Props {
   turned: boolean
   canDrag?: boolean
   ref?: Ref<HTMLDivElement>
+  onDoubleClick?: () => void
 }
 
 /** Presentational card (no drag and drop). Face-down cards never get the ref, so they are not drag/drop targets. */
-export function CardFace({ card, turned, canDrag = false, ref }: Props) {
+export function CardFace({ card, turned, canDrag = false, ref, onDoubleClick }: Props) {
   if (turned && card.suit !== "") {
     return (
       <div data-testid="card" data-face-up="false">
@@ -39,6 +40,7 @@ export function CardFace({ card, turned, canDrag = false, ref }: Props) {
       data-face-up="true"
       className={["card", isSlot && "card--slot", isRed(card.suit) && "card--red"].filter(Boolean).join(" ")}
       style={canDrag ? { cursor: "pointer" } : undefined}
+      onDoubleClick={onDoubleClick}
     >
       {corner("card-tl")}
       {corner("card-br")}

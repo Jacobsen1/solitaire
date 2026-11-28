@@ -1,7 +1,6 @@
 import { Grid } from "@mui/material"
-import { useState } from "react"
 import { emptySlot } from "../gameLogic"
-import { resetStock, selectSplitDeck } from "../Reducers/GameReducer"
+import { drawFromStock, selectDrawIndex, selectSplitDeck } from "../Reducers/GameReducer"
 import { useAppDispatch, useAppSelector } from "../store"
 import type { Deck } from "../Types"
 import { CARD_WIDTH } from "./layout"
@@ -14,25 +13,16 @@ interface Props {
 }
 
 export default function TopRow({ topRightDeck }: Props) {
-  const [count, setCount] = useState(-1)
+  const drawIndex = useAppSelector(selectDrawIndex)
   const splitDeck = useAppSelector(selectSplitDeck)
   const dispatch = useAppDispatch()
   // The waste shows the latest draw that still has cards (earlier draws stay playable
   // once the current one has been played out).
-  const waste = splitDeck.slice(0, count + 1).reverse().find((draw) => draw.length > 0) ?? []
-
-  const drawFromStock = () => {
-    if (count >= splitDeck.length - 1) {
-      dispatch(resetStock())
-      setCount(-1)
-    } else {
-      setCount(count + 1)
-    }
-  }
+  const waste = splitDeck.slice(0, drawIndex + 1).reverse().find((draw) => draw.length > 0) ?? []
 
   return (
     <Grid container direction="row" sx={{ justifyContent: "space-between" }}>
-      <Grid data-testid="stock" onClick={drawFromStock}>
+      <Grid data-testid="stock" onClick={() => dispatch(drawFromStock())}>
         <PlayingCard card={STOCK_CARD} turned={true} canDrop={false} canDrag={false} />
       </Grid>
       <Grid style={{ width: CARD_WIDTH }}>

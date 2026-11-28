@@ -190,4 +190,17 @@ test.describe('Regressions', () => {
 
     await expect(board.foundationCard(2)).toHaveAttribute('data-value', 'A')
   })
+
+  test('shows the previous draw when the current draw has been played out', async ({ board }) => {
+    await board.draw(2) // draw 1: [10♦︎ Q♦︎ K♦︎], draw 2: [4♦︎ 7♦︎ 9♦︎]
+    for (let i = 0; i < 3; i++) await board.drag(board.waste.last(), board.tableauCards(6).last())
+    await expect(board.tableauCards(6)).toHaveCount(10)
+
+    // draw 1's cards are still in the waste and its top card is playable
+    await expect(board.waste).toHaveCount(3)
+    await expect(board.waste.last()).toHaveAttribute('data-value', 'K')
+    await board.drag(board.waste.last(), board.tableauCards(5).last())
+    await expect(board.tableauCards(5)).toHaveCount(7)
+    await expect(board.waste).toHaveCount(2)
+  })
 })

@@ -36,8 +36,11 @@ export const PlayingCard = React.memo(({ card, turned, canDrop, canDrag }: Props
         return
       }
       const toCard = dropResult.props
-      // dropping a card on itself does nothing
-      if (item.card.pos !== toCard.pos || item.card.column !== toCard.column) {
+      // Dropping a card on itself does nothing. Compare identity, not column/pos: waste,
+      // foundation and tableau cards number those independently.
+      if (item.card.suit === toCard.suit && item.card.value === toCard.value) {
+        dispatch(restoreCards(card))
+      } else {
         dispatch(dropCards({ fromCard: item.card, toCard }))
       }
     },

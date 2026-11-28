@@ -179,4 +179,15 @@ test.describe('Regressions', () => {
     await expect(board.tableauCards(2)).toHaveCount(4)
     await expect(board.tableauCards(2).last()).toHaveAttribute('data-value', 'A')
   })
+
+  test('moves a waste card onto a foundation whose top card came from the tableau', async ({ board }) => {
+    // 9♠︎ (tableau column 2, pos 2) goes to foundation 2; A♦︎ (draw 2, pos 2) is then dropped on it
+    await board.drag(board.tableauCards(2).last(), board.foundationSlot(2))
+    await expect(board.foundationCard(2)).toHaveAttribute('data-value', '9')
+
+    await board.draw(3)
+    await board.drag(board.waste.last(), board.foundationCard(2))
+
+    await expect(board.foundationCard(2)).toHaveAttribute('data-value', 'A')
+  })
 })

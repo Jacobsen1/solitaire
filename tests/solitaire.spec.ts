@@ -204,3 +204,20 @@ test.describe('Regressions', () => {
     await expect(board.waste).toHaveCount(2)
   })
 })
+
+test.describe('Native drags', () => {
+  test('dragging text or a file over the board does not break the game', async ({ board, page, consoleErrors }) => {
+    // What the browser sends when selected text (or a file) is dragged in from elsewhere.
+    await page.evaluate(() => {
+      const dataTransfer = new DataTransfer()
+      dataTransfer.setData('text/plain', 'hello')
+      const init = { bubbles: true, cancelable: true, dataTransfer, clientX: 300, clientY: 300 }
+      document.body.dispatchEvent(new DragEvent('dragenter', init))
+      document.body.dispatchEvent(new DragEvent('dragover', init))
+    })
+    await page.waitForTimeout(200)
+
+    await expect(board.tableauCards(6)).toHaveCount(7)
+    expect(consoleErrors).toEqual([])
+  })
+})

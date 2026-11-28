@@ -3,6 +3,7 @@ import { Stack } from "@mui/material"
 import { DndProvider } from "react-dnd"
 import { HTML5Backend } from "react-dnd-html5-backend"
 import "./CSS/App.css"
+import { BOARD_WIDTH } from "./Components/layout"
 import { PlayingCardPreview } from "./Components/PlayingCardPreview"
 import { StartingBoard } from "./Components/StartingBoard"
 import TopRow from "./Components/TopRow"
@@ -23,7 +24,7 @@ function App() {
     <div className="App">
       <DndProvider backend={HTML5Backend}>
         <PlayingCardPreview />
-        <Stack spacing={8} sx={{ flex: 1, margin: "20px 18vw", padding: 4 }}>
+        <Stack spacing={8} sx={{ width: BOARD_WIDTH, flexShrink: 0, margin: "20px auto", padding: 4 }}>
           <TopRow topRightDeck={topRightDeck} />
           <StartingBoard startingDeck={startingDeck} />
         </Stack>

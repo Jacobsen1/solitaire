@@ -38,8 +38,11 @@ const initialState: GameState = {
   finishedAt: null,
 }
 
-const positionOf = ({ startingDeck, splitDeck, topRightDeck, drawIndex, moves }: Position): Position =>
-  ({ startingDeck, splitDeck, topRightDeck, drawIndex, moves })
+/** The position at the start of the current action (the undo step for a move made by it). */
+function positionBefore(state: GameState): Position {
+  const { startingDeck, splitDeck, topRightDeck, drawIndex, moves } = original(state)!
+  return { startingDeck, splitDeck, topRightDeck, drawIndex, moves }
+}
 
 /** Records `before` as the undo step for a move just made, counts it and checks for a win. */
 function commitMove(state: GameState, before: Position, at: number) {
@@ -121,7 +124,7 @@ const gameSlice = createSlice({
     /** A card (and any cards on top of it) was dropped on `toCard`. */
     dropCards: {
       reducer(state, { payload }: PayloadAction<Timed<MovePayload>>) {
-        const before = original(state)!.beforeDrag ?? positionOf(original(state)!)
+        const before = original(state)!.beforeDrag ?? positionBefore(state)
         state.beforeDrag = null
         let moved: boolean
         if (payload.toCard.isTop && !payload.fromCard.isInGlobal) {
@@ -144,7 +147,7 @@ const gameSlice = createSlice({
         const target = state.topRightDeck.findIndex((foundation) => isValidTopDeck(top, foundation[foundation.length - 1]))
         if (target === -1) return
 
-        const before = positionOf(original(state)!)
+        const before = positionBefore(state)
         pile.pop()
         if (!card.isInGlobal) revealTop(pile)
         const foundation = state.topRightDeck[target]
@@ -157,7 +160,7 @@ const gameSlice = createSlice({
     /** Click on the stock: turn over the next draw, or turn the whole waste back into the stock. */
     drawFromStock(state) {
       if (state.splitDeck.every((draw) => draw.length === 0)) return
-      const before = positionOf(original(state)!)
+      const before = positionBefore(state)
       if (state.drawIndex >= state.splitDeck.length - 1) {
         state.splitDeck = dealIntoDraws([...state.splitDeck].reverse().flat())
         state.drawIndex = -1
@@ -177,7 +180,7 @@ const gameSlice = createSlice({
     /** Drag started: lift the card and everything on top of it out of its tableau pile. */
     liftCards(state, { payload: card }: PayloadAction<Card>) {
       if (isTableauCard(card)) {
-        state.beforeDrag = positionOf(original(state)!)
+        state.beforeDrag = positionBefore(state)
         state.draggedCards = state.startingDeck[card.column].splice(card.pos)
       }
     },

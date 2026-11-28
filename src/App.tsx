@@ -4,16 +4,14 @@ import { DndProvider } from "react-dnd"
 import { HTML5Backend } from "react-dnd-html5-backend"
 import type { HighscoreStore } from "@jacobsen1/game-hub-sdk"
 import "./CSS/App.css"
-import { elapsedSeconds, GameBar } from "./Components/GameBar"
+import { GameBar } from "./Components/GameBar"
 import { BOARD_WIDTH } from "./Components/layout"
 import { PlayingCardPreview } from "./Components/PlayingCardPreview"
 import { StartingBoard } from "./Components/StartingBoard"
 import TopRow from "./Components/TopRow"
 import { WinDialog } from "./Components/WinDialog"
 import { firstDeal, newGame } from "./gameLogic"
-import {
-  initializeGame, selectFinishedAt, selectMoves, selectStartedAt, selectStartingDeck, selectTopRightDeck, undo,
-} from "./Reducers/GameReducer"
+import { initializeGame, selectIsWon, selectStartingDeck, selectTopRightDeck, undo } from "./Reducers/GameReducer"
 import { useAppDispatch, useAppSelector } from "./store"
 
 interface Props {
@@ -24,9 +22,7 @@ function App({ highscore }: Props) {
   const dispatch = useAppDispatch()
   const startingDeck = useAppSelector(selectStartingDeck)
   const topRightDeck = useAppSelector(selectTopRightDeck)
-  const moves = useAppSelector(selectMoves)
-  const startedAt = useAppSelector(selectStartedAt)
-  const finishedAt = useAppSelector(selectFinishedAt)
+  const isWon = useAppSelector(selectIsWon)
 
   useEffect(() => {
     dispatch(initializeGame(firstDeal()))
@@ -56,14 +52,7 @@ function App({ highscore }: Props) {
             <TopRow topRightDeck={topRightDeck} />
             <StartingBoard startingDeck={startingDeck} />
           </Stack>
-          {finishedAt !== null && (
-            <WinDialog
-              seconds={elapsedSeconds(startedAt, finishedAt)}
-              moves={moves}
-              highscore={highscore}
-              onNewGame={startNewGame}
-            />
-          )}
+          {isWon && <WinDialog highscore={highscore} onNewGame={startNewGame} />}
         </Stack>
       </DndProvider>
     </div>

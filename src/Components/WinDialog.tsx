@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react"
 import { Button, Paper, Stack, TextField } from "@mui/material"
 import type { HighscoreStore, Score } from "@jacobsen1/game-hub-sdk"
-import { formatTime } from "./GameBar"
+import { selectFinishedAt, selectMoves, selectStartedAt } from "../Reducers/GameReducer"
+import { useAppSelector } from "../store"
+import { elapsedSeconds, formatTime } from "./GameBar"
 
 const GAME = "solitaire"
 const NAME_KEY = "solitaire:last-name"
@@ -28,14 +30,14 @@ async function topTen(highscore: HighscoreStore): Promise<Score[]> {
 }
 
 interface Props {
-  seconds: number
-  moves: number
   highscore: HighscoreStore
   onNewGame: () => void
 }
 
 /** Shown over the board once all four foundations are complete. */
-export function WinDialog({ seconds, moves, highscore, onNewGame }: Props) {
+export function WinDialog({ highscore, onNewGame }: Props) {
+  const moves = useAppSelector(selectMoves)
+  const seconds = elapsedSeconds(useAppSelector(selectStartedAt), useAppSelector(selectFinishedAt) ?? 0)
   const [name, setName] = useState(loadName)
   const [saved, setSaved] = useState(false)
   const [scores, setScores] = useState<Score[]>([])

@@ -169,4 +169,14 @@ test.describe('Regressions', () => {
     await expect(board.tableauCards(0)).toHaveCount(1)
     await expect(board.tableauCards(0).last()).toHaveAttribute('data-value', '2')
   })
+
+  test('moves a waste card onto a tableau card with the same column/pos numbers', async ({ board }) => {
+    // the 3rd draw's top card (A♦︎, draw 2, pos 2) and tableau pile 2's top card (9♠︎, column 2, pos 2)
+    // share column/pos numbers, which used to be mistaken for "dropped on itself"
+    await board.draw(3)
+    await board.drag(board.waste.last(), board.tableauCards(2).last())
+
+    await expect(board.tableauCards(2)).toHaveCount(4)
+    await expect(board.tableauCards(2).last()).toHaveAttribute('data-value', 'A')
+  })
 })

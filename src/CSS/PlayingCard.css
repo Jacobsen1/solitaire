@@ -1,4 +1,4 @@
-:root {
+.game-solitaire {
   --card-width: 100px; /* keep in sync with CARD_WIDTH in Components/layout.ts */
   --card-ratio: 0.7191;
 }

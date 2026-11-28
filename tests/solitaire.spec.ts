@@ -162,4 +162,11 @@ test.describe('Regressions', () => {
     await expect(board.tableauCards(6)).toHaveCount(8)
     for (let i = 0; i < 6; i++) await expect(board.tableauCards(i)).toHaveCount(i + 1)
   })
+
+  test("dropping a pile's only card back on its own empty slot keeps the card", async ({ board }) => {
+    await board.drag(board.tableauCards(0).last(), board.tableauSlot(0))
+
+    await expect(board.tableauCards(0)).toHaveCount(1)
+    await expect(board.tableauCards(0).last()).toHaveAttribute('data-value', '2')
+  })
 })

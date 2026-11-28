@@ -1,11 +1,11 @@
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Stack } from "@mui/material"
-import { DndProvider } from "react-dnd"
-import { HTML5Backend } from "react-dnd-html5-backend"
+import { DndProvider } from "react-dnd-multi-backend"
+import { HTML5toTouch } from "rdndmb-html5-to-touch"
 import type { HighscoreStore } from "@jacobsen1/game-hub-sdk"
 import "./CSS/App.css"
 import { GameBar } from "./Components/GameBar"
-import { BOARD_WIDTH } from "./Components/layout"
+import { BOARD_OUTER_WIDTH, BOARD_PADDING, BOARD_WIDTH } from "./Components/layout"
 import { PlayingCardPreview } from "./Components/PlayingCardPreview"
 import { StartingBoard } from "./Components/StartingBoard"
 import TopRow from "./Components/TopRow"
@@ -17,6 +17,19 @@ import { useAppDispatch, useAppSelector } from "./store"
 const isEditable = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select") !== null)
 
+/** Scale (at most 1) that fits the fixed-width board into the width of `ref`'s element. */
+function useFitScale(ref: React.RefObject<HTMLElement | null>) {
+  const [scale, setScale] = useState(1)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new ResizeObserver(([entry]) => setScale(Math.min(1, entry.contentRect.width / BOARD_OUTER_WIDTH)))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [ref])
+  return scale
+}
+
 interface Props {
   highscore: HighscoreStore
 }
@@ -26,6 +39,8 @@ function App({ highscore }: Props) {
   const startingDeck = useAppSelector(selectStartingDeck)
   const topRightDeck = useAppSelector(selectTopRightDeck)
   const isWon = useAppSelector(selectIsWon)
+  const appRef = useRef<HTMLDivElement>(null)
+  const scale = useFitScale(appRef)
 
   useEffect(() => {
     dispatch(initializeGame(firstDeal()))
@@ -46,10 +61,17 @@ function App({ highscore }: Props) {
   const startNewGame = useCallback(() => dispatch(initializeGame(newGame())), [dispatch])
 
   return (
-    <div className="App">
-      <DndProvider backend={HTML5Backend}>
-        <PlayingCardPreview />
-        <Stack spacing={3} className="board" sx={{ width: BOARD_WIDTH, flexShrink: 0, margin: "20px auto", padding: 4 }}>
+    <div className="App" ref={appRef}>
+      {/* Mouse drags use the HTML5 backend; the first touch switches to the touch backend. */}
+      <DndProvider options={HTML5toTouch}>
+        <PlayingCardPreview scale={scale} />
+        {/* On narrow screens (phones) the fixed-width board is zoomed out to fit; zoom (unlike a
+            transform) also shrinks the space it takes up, so the page does not scroll sideways. */}
+        <Stack
+          spacing={3}
+          className="board"
+          sx={{ width: BOARD_WIDTH, flexShrink: 0, margin: "20px auto", padding: `${BOARD_PADDING}px`, zoom: scale }}
+        >
           <GameBar onNewGame={startNewGame} />
           <Stack spacing={8}>
             <TopRow topRightDeck={topRightDeck} />

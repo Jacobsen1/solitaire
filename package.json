@@ -22,9 +22,11 @@
     "@jacobsen1/game-hub-sdk": "0.1.0",
     "@mui/material": "^9.6.0",
     "@reduxjs/toolkit": "^2.15.0",
+    "rdndmb-html5-to-touch": "^9.0.0",
     "react": "^19.3.1",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1",
+    "react-dnd-multi-backend": "^9.0.0",
     "react-dnd-preview": "^9.0.0",
     "react-dom": "^19.3.1",
     "react-redux": "^9.3.1"

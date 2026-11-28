@@ -24,18 +24,21 @@ function storeName(name: string) {
   }
 }
 
-async function topTen(highscore: HighscoreStore): Promise<Score[]> {
-  const scores = await highscore.list(GAME)
+/** The ten fastest scores of one variant: the daily's, or (undefined) the normal games'. */
+async function topTen(highscore: HighscoreStore, variant: string | undefined): Promise<Score[]> {
+  const scores = (await highscore.list(GAME)).filter((score) => score.variant === variant)
   return scores.sort((a, b) => a.value - b.value).slice(0, 10)
 }
 
 interface Props {
   highscore: HighscoreStore
   onNewGame: () => void
+  /** Set in the daily challenge: the score is saved and listed with it. */
+  variant?: string
 }
 
 /** Shown over the board once all four foundations are complete. */
-export function WinDialog({ highscore, onNewGame }: Props) {
+export function WinDialog({ highscore, onNewGame, variant }: Props) {
   const moves = useAppSelector(selectMoves)
   const seconds = elapsedSeconds(useAppSelector(selectStartedAt), useAppSelector(selectFinishedAt) ?? 0)
   const [name, setName] = useState(loadName)
@@ -45,11 +48,11 @@ export function WinDialog({ highscore, onNewGame }: Props) {
 
   useEffect(() => {
     let active = true
-    topTen(highscore).then((top) => active && setScores(top), () => {})
+    topTen(highscore, variant).then((top) => active && setScores(top), () => {})
     return () => {
       active = false
     }
-  }, [highscore])
+  }, [highscore, variant])
 
   const save = async () => {
     const trimmed = name.trim()
@@ -57,13 +60,13 @@ export function WinDialog({ highscore, onNewGame }: Props) {
     setError(false)
     storeName(trimmed)
     try {
-      await highscore.add(GAME, { name: trimmed, value: seconds, date: new Date().toISOString() })
+      await highscore.add(GAME, { name: trimmed, value: seconds, date: new Date().toISOString(), ...(variant && { variant }) })
     } catch {
       setSaved(false)
       setError(true)
       return
     }
-    setScores(await topTen(highscore).catch(() => scores))
+    setScores(await topTen(highscore, variant).catch(() => scores))
   }
 
   return (

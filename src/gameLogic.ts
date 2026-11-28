@@ -33,8 +33,9 @@ export function dealIntoDraws(cards: Deck): Deck[] {
   return draws
 }
 
-export function newGame(): Deal {
-  const { startingDeck, globalDeck } = makeStartingBoard()
+/** A shuffled deal; `random` is Math.random, or a seeded PRNG for the daily challenge. */
+export function newGame(random: () => number = Math.random): Deal {
+  const { startingDeck, globalDeck } = makeStartingBoard(random)
   return {
     startingDeck,
     splitDeck: dealIntoDraws(globalDeck),
@@ -46,8 +47,8 @@ export function newGame(): Deal {
  * The deal the game starts with. UI tests can preset `window.__SOLITAIRE_TEST_DEAL__`
  * (e.g. a board one move from winning); nothing sets it in production.
  */
-export function firstDeal(): Deal {
-  return (window as { __SOLITAIRE_TEST_DEAL__?: Deal }).__SOLITAIRE_TEST_DEAL__ ?? newGame()
+export function firstDeal(random?: () => number): Deal {
+  return (window as { __SOLITAIRE_TEST_DEAL__?: Deal }).__SOLITAIRE_TEST_DEAL__ ?? newGame(random)
 }
 
 /** A foundation is complete when it holds A..K of one suit (after its empty slot). */
@@ -56,13 +57,13 @@ export function isComplete(foundation: Deck): boolean {
   return cards.length === values.length && cards.every((card, i) => card.numValue === i + 1 && card.suit === cards[0].suit)
 }
 
-function makeStartingBoard(): { startingDeck: Deck[], globalDeck: Deck } {
+function makeStartingBoard(random: () => number): { startingDeck: Deck[], globalDeck: Deck } {
   const startingDeck: Deck[] = []
   const deck = getGlobalDeck()
   for (let i = 0; i < 7; i++) {
     const pile: Deck = []
     for (let j = 0; j <= i; j++) {
-      const [card] = deck.splice(Math.floor(Math.random() * deck.length), 1)
+      const [card] = deck.splice(Math.floor(random() * deck.length), 1)
       card.column = i
       card.pos = j
       card.isInGlobal = false

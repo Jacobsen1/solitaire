@@ -11,6 +11,7 @@ import { StartingBoard } from "./Components/StartingBoard"
 import TopRow from "./Components/TopRow"
 import { WinDialog } from "./Components/WinDialog"
 import { firstDeal, newGame } from "./gameLogic"
+import { dailyVariant, mulberry32, type Daily } from "./daily"
 import { initializeGame, selectIsWon, selectStartingDeck, selectTopRightDeck, undo } from "./Reducers/GameReducer"
 import { useAppDispatch, useAppSelector } from "./store"
 
@@ -32,9 +33,11 @@ function useFitScale(ref: React.RefObject<HTMLElement | null>) {
 
 interface Props {
   highscore: HighscoreStore
+  /** The hub's daily challenge: every deal (also New game) is the daily's. */
+  daily?: Daily
 }
 
-function App({ highscore }: Props) {
+function App({ highscore, daily }: Props) {
   const dispatch = useAppDispatch()
   const startingDeck = useAppSelector(selectStartingDeck)
   const topRightDeck = useAppSelector(selectTopRightDeck)
@@ -42,9 +45,13 @@ function App({ highscore }: Props) {
   const appRef = useRef<HTMLDivElement>(null)
   const scale = useFitScale(appRef)
 
+  // A fresh PRNG per deal, so every daily deal (also New game) is the same one; Math.random is
+  // read on each deal, so tests that replace it still get their deal.
+  const makeRandom = useCallback(() => (daily ? mulberry32(daily.seed) : Math.random), [daily])
+
   useEffect(() => {
-    dispatch(initializeGame(firstDeal()))
-  }, [dispatch])
+    dispatch(initializeGame(firstDeal(makeRandom())))
+  }, [dispatch, makeRandom])
 
   // Ctrl+Z / Cmd+Z undoes the last move (not redo with Shift, and not while editing text anywhere on the page).
   useEffect(() => {
@@ -58,7 +65,7 @@ function App({ highscore }: Props) {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [dispatch])
 
-  const startNewGame = useCallback(() => dispatch(initializeGame(newGame())), [dispatch])
+  const startNewGame = useCallback(() => dispatch(initializeGame(newGame(makeRandom()))), [dispatch, makeRandom])
 
   return (
     <div className="App" ref={appRef}>
@@ -72,12 +79,12 @@ function App({ highscore }: Props) {
           className="board"
           sx={{ width: BOARD_WIDTH, flexShrink: 0, margin: "20px auto", padding: `${BOARD_PADDING}px`, zoom: scale }}
         >
-          <GameBar onNewGame={startNewGame} />
+          <GameBar onNewGame={startNewGame} daily={daily} />
           <Stack spacing={8}>
             <TopRow topRightDeck={topRightDeck} />
             <StartingBoard startingDeck={startingDeck} />
           </Stack>
-          {isWon && <WinDialog highscore={highscore} onNewGame={startNewGame} />}
+          {isWon && <WinDialog highscore={highscore} onNewGame={startNewGame} variant={daily && dailyVariant(daily)} />}
         </Stack>
       </DndProvider>
     </div>

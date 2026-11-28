@@ -21,6 +21,14 @@ Implemented in `tests/solitaire.spec.ts`.
 - Waste card onto the tableau; ace from the waste onto a foundation.
 - Top tableau card onto a foundation, revealing the next card.
 
+## 4. Winning and replaying (`tests/win-undo.spec.ts`)
+- Undo (button and Ctrl+Z) restores the previous board, including turned cards, the waste and the move counter.
+- Double-clicking a card moves it to a foundation it fits on; otherwise nothing happens.
+- New game re-deals and resets moves, timer and undo history. The timer counts up and stops on a win.
+- Completing the last foundation shows the win dialog (time, moves). A board one move from winning is
+  seeded through `window.__SOLITAIRE_TEST_DEAL__` (`seedDeal(page, nearWonDeal())` in `tests/fixtures.ts`).
+- Saved scores persist across reloads, the last name is remembered, and the top 10 is fastest first.
+
 ## Notes
 - Move validation is currently disabled in the app (the `isValid*` rules in `src/gameLogic.ts` are not called),
   so tests assert that moves are carried out, not that illegal moves are rejected.
